@@ -4,6 +4,16 @@
   var all = Array.prototype.slice.call(catalogEl.querySelectorAll("article.card"));
   function isSold(c) { return c.getAttribute("data-sold") === "true"; }
   function price(c) { return parseInt(c.getAttribute("data-price-mxn") || "0", 10); }
+  var isKo = ((document.documentElement.getAttribute("lang") || "").toLowerCase().indexOf("ko") === 0);
+  function itemTitle(card) {
+    if (isKo) {
+      return (card.getAttribute("data-title-ko") || ((card.querySelector("h2") || {}).textContent || "물건")).trim();
+    }
+    var en = (card.getAttribute("data-title-en") || "").trim();
+    var es = (card.getAttribute("data-title-es") || "").trim();
+    if (en && es) return en + " / " + es;
+    return en || es || (((card.querySelector("h2") || {}).textContent || "")).trim();
+  }
   all.map(function (c, i) { return { c: c, i: i }; })
     .sort(function (a, b) {
       var s = isSold(a.c) - isSold(b.c);
@@ -20,15 +30,17 @@
       if (isSold(o.c) && row && !row.querySelector(".chip")) {
         var chip = document.createElement("span");
         chip.className = "chip";
-        chip.textContent = "Sold · Vendido";
+        chip.textContent = isKo ? "판매 완료" : "Sold · Vendido";
         row.appendChild(chip);
       }
     });
   var nSold = all.filter(isSold).length, nAvail = all.length - nSold;
   var cEn = document.querySelector('[data-count="en"]');
   var cEs = document.querySelector('[data-count="es"]');
+  var cKo = document.querySelector('[data-count="ko"]');
   if (cEn) cEn.textContent = nAvail + " available" + (nSold ? " · " + nSold + " sold" : "");
   if (cEs) cEs.textContent = nAvail + " disponibles" + (nSold ? " · " + nSold + (nSold === 1 ? " vendido" : " vendidos") : "");
+  if (cKo) cKo.textContent = nAvail + "개 판매 중" + (nSold ? " · " + nSold + "개 판매 완료" : "");
 
   document.querySelectorAll("article.card").forEach(function (card) {
     var photos = [];
@@ -39,17 +51,24 @@
     if (photoBox && !photoBox.querySelector(".photo-count")) {
       var badge = document.createElement("span");
       badge.className = "photo-count";
-      badge.textContent = n === 1 ? "1 photo · 1 foto" : n + " photos · " + n + " fotos";
+      badge.textContent = isKo
+        ? (n === 1 ? "사진 1장" : "사진 " + n + "장")
+        : (n === 1 ? "1 photo · 1 foto" : n + " photos · " + n + " fotos");
       photoBox.appendChild(badge);
     }
     var hero = card.querySelector("img.hero");
     if (hero) {
       var name = (card.querySelector("h2") || {}).textContent || "item";
-      var en = card.getAttribute("data-title-en") || name;
-      var es = card.getAttribute("data-title-es") || "";
-      hero.setAttribute("aria-label", n === 1
-        ? "View photo of " + en + (es ? " / Ver foto de " + es : "")
-        : "View " + n + " photos of " + en + (es ? " / Ver " + n + " fotos de " + es : ""));
+      if (isKo) {
+        var koTitle = itemTitle(card) || name;
+        hero.setAttribute("aria-label", n === 1 ? koTitle + " 사진 보기" : koTitle + " 사진 " + n + "장 보기");
+      } else {
+        var en = card.getAttribute("data-title-en") || name;
+        var es = card.getAttribute("data-title-es") || "";
+        hero.setAttribute("aria-label", n === 1
+          ? "View photo of " + en + (es ? " / Ver foto de " + es : "")
+          : "View " + n + " photos of " + en + (es ? " / Ver " + n + " fotos de " + es : ""));
+      }
     }
   });
 
@@ -88,7 +107,9 @@
     index = (i + gallery.length) % gallery.length;
     var src = gallery[index];
     lbImg.setAttribute("src", src);
-    lbImg.setAttribute("alt", title + " — photo " + (index + 1) + " of " + gallery.length + " / foto " + (index + 1) + " de " + gallery.length);
+    lbImg.setAttribute("alt", isKo
+      ? title + " — 사진 " + (index + 1) + " / " + gallery.length
+      : title + " — photo " + (index + 1) + " of " + gallery.length + " / foto " + (index + 1) + " de " + gallery.length);
     lbCaption.textContent = title;
     lbCounter.textContent = (index + 1) + " / " + gallery.length;
     lbStrip.querySelectorAll("button").forEach(function (b, n) {
@@ -107,10 +128,8 @@
   function openLightbox(card, startSrc) {
     gallery = parsePhotos(card);
     if (!gallery.length) return;
-    var enT = (card.getAttribute("data-title-en") || "").trim();
-    var esT = (card.getAttribute("data-title-es") || "").trim();
-    title = enT && esT ? enT + " / " + esT : (enT || esT || ((card.querySelector("h2") || {}).textContent || "").trim());
-    if (isSold(card)) title += " (Sold / Vendido)";
+    title = itemTitle(card);
+    if (isSold(card)) title += isKo ? " (판매 완료)" : " (Sold / Vendido)";
     var start = gallery.indexOf(startSrc);
     if (start < 0) start = 0;
     lastFocus = document.activeElement;
@@ -124,7 +143,7 @@
       var b = document.createElement("button");
       b.type = "button";
       b.setAttribute("role", "tab");
-      b.setAttribute("aria-label", "Photo " + (n + 1) + " / Foto " + (n + 1));
+      b.setAttribute("aria-label", isKo ? "사진 " + (n + 1) : "Photo " + (n + 1) + " / Foto " + (n + 1));
       var im = document.createElement("img");
       im.src = src;
       im.alt = "";

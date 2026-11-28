@@ -54,6 +54,26 @@
     color: var(--ink-soft);
     font-weight: 500;
   }
+  .kicker-end {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .lang-link {
+    color: var(--ink-soft);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 1px;
+    line-height: 1.2;
+  }
+  .lang-link:hover { color: var(--wax); border-bottom-color: var(--wax); }
+  .lang-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   h1 {
     font-family: var(--display);
     font-weight: 600;
@@ -672,3 +692,20 @@
   .wa-link:hover { color: #128C7E; }
   .wa-link > span { display: inline-block; }
   .wa-icon { flex: none; width: 1.15em; height: 1.15em; margin-top: .05em; }
+
+
+  html[lang="ko"] {
+    --display: "Noto Serif KR", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", serif;
+    --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "IBM Plex Sans", system-ui, sans-serif;
+  }
+  html[lang="ko"] .kicker {
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+  html[lang="ko"] .photo-count,
+  html[lang="ko"] .stamp span,
+  html[lang="ko"] .idx,
+  html[lang="ko"] .chip {
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
