@@ -728,3 +728,28 @@
     pointer-events: none;
   }
   .pending-badge .es { display: block; font-size: 11px; font-weight: 600; }
+
+  /* Extra sections: "100 pesos or less" and "Free" */
+  .subsec { margin-top: 48px; }
+  .sec-head {
+    border-top: 3px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 0 12px;
+    margin-bottom: 22px;
+  }
+  .sec-head h2 {
+    font-family: var(--display);
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0;
+  }
+  .sec-head p { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+  .sec-head p .es { font-size: 12.5px; margin-top: 2px; }
+  @media print {
+    .subsec { margin-top: 14px; }
+    .sec-head { padding: 6px 0 5px; margin-bottom: 8px; }
+    .sec-head h2 { font-size: 16px; }
+    .sec-head p { font-size: 9px; margin-top: 2px; }
+  }

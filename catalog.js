@@ -1,7 +1,8 @@
 (function () {
   // Sold items: set data-sold="true" on an <article>. They sink to the bottom with a stamp.
-  var catalogEl = document.getElementById("catalog");
-  var all = Array.prototype.slice.call(catalogEl.querySelectorAll("article.card"));
+  var containers = ["catalog", "catalog-100", "catalog-free"].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  var all = [];
+  containers.forEach(function (el) { all = all.concat(Array.prototype.slice.call(el.querySelectorAll("article.card"))); });
   function isSold(c) { return c.getAttribute("data-sold") === "true"; }
   function price(c) { return parseInt(c.getAttribute("data-price-mxn") || "0", 10); }
   var isKo = ((document.documentElement.getAttribute("lang") || "").toLowerCase().indexOf("ko") === 0);
@@ -14,26 +15,31 @@
     if (en && es) return en + " / " + es;
     return en || es || (((card.querySelector("h2") || {}).textContent || "")).trim();
   }
-  all.map(function (c, i) { return { c: c, i: i }; })
-    .sort(function (a, b) {
-      var s = isSold(a.c) - isSold(b.c);
-      if (s) return s;
-      var p = price(b.c) - price(a.c);
-      return p || a.i - b.i;
-    })
-    .forEach(function (o, n) {
-      catalogEl.appendChild(o.c);
-      var idx = o.c.querySelector(".idx");
-      if (idx) idx.textContent = (n < 9 ? "0" : "") + (n + 1);
-      o.c.classList.toggle("sold", isSold(o.c));
-      var row = o.c.querySelector(".toprow");
-      if (isSold(o.c) && row && !row.querySelector(".chip")) {
-        var chip = document.createElement("span");
-        chip.className = "chip";
-        chip.textContent = isKo ? "판매 완료" : "Sold · Vendido";
-        row.appendChild(chip);
-      }
-    });
+  var counter = 0;
+  containers.forEach(function (catalogEl) {
+    var cards = Array.prototype.slice.call(catalogEl.querySelectorAll("article.card"));
+    cards.map(function (c, i) { return { c: c, i: i }; })
+      .sort(function (a, b) {
+        var s = isSold(a.c) - isSold(b.c);
+        if (s) return s;
+        var p = price(b.c) - price(a.c);
+        return p || a.i - b.i;
+      })
+      .forEach(function (o) {
+        var n = counter++;
+        catalogEl.appendChild(o.c);
+        var idx = o.c.querySelector(".idx");
+        if (idx) idx.textContent = (n < 9 ? "0" : "") + (n + 1);
+        o.c.classList.toggle("sold", isSold(o.c));
+        var row = o.c.querySelector(".toprow");
+        if (isSold(o.c) && row && !row.querySelector(".chip")) {
+          var chip = document.createElement("span");
+          chip.className = "chip";
+          chip.textContent = isKo ? "판매 완료" : "Sold · Vendido";
+          row.appendChild(chip);
+        }
+      });
+  });
   var nSold = all.filter(isSold).length, nAvail = all.length - nSold;
   var cEn = document.querySelector('[data-count="en"]');
   var cEs = document.querySelector('[data-count="es"]');
@@ -166,23 +172,24 @@
     if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
   }
 
-  document.getElementById("catalog").addEventListener("click", function (e) {
-    var el = e.target.closest("[data-photo]");
-    if (!el || !document.getElementById("catalog").contains(el)) return;
-    var card = el.closest("article.card");
-    if (!card) return;
-    e.preventDefault();
-    openLightbox(card, el.getAttribute("data-photo"));
-  });
-
-  document.getElementById("catalog").addEventListener("keydown", function (e) {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    var el = e.target.closest("img.hero[data-photo]");
-    if (!el) return;
-    e.preventDefault();
-    var card = el.closest("article.card");
-    if (!card) return;
-    openLightbox(card, el.getAttribute("data-photo"));
+  containers.forEach(function (root) {
+    root.addEventListener("click", function (e) {
+      var el = e.target.closest("[data-photo]");
+      if (!el || !root.contains(el)) return;
+      var card = el.closest("article.card");
+      if (!card) return;
+      e.preventDefault();
+      openLightbox(card, el.getAttribute("data-photo"));
+    });
+    root.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var el = e.target.closest("img.hero[data-photo]");
+      if (!el) return;
+      e.preventDefault();
+      var card = el.closest("article.card");
+      if (!card) return;
+      openLightbox(card, el.getAttribute("data-photo"));
+    });
   });
 
   btnClose.addEventListener("click", closeLightbox);
