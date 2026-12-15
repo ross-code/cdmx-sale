@@ -753,3 +753,22 @@
     .sec-head h2 { font-size: 16px; }
     .sec-head p { font-size: 9px; margin-top: 2px; }
   }
+
+  /* Deadline banner */
+  .banner {
+    margin: 0 0 18px;
+    padding: 14px 18px;
+    background: var(--wax);
+    color: #fffaf1;
+    border-radius: 10px;
+    text-align: center;
+    font-family: var(--display);
+    font-size: clamp(18px, 2.6vw, 26px);
+    line-height: 1.25;
+    box-shadow: var(--shadow);
+  }
+  .banner strong { font-weight: 700; }
+  .banner .es { display: block; font-size: 0.82em; margin-top: 4px; font-weight: 500; color: #fffaf1; }
+  @media print {
+    .banner { margin-bottom: 6px; padding: 5px 8px; font-size: 12px; box-shadow: none; }
+  }

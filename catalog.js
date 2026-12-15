@@ -1,6 +1,6 @@
 (function () {
   // Sold items: set data-sold="true" on an <article>. They sink to the bottom with a stamp.
-  var containers = ["catalog", "catalog-100", "catalog-free"].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  var containers = ["catalog", "catalog-free"].map(function (id) { return document.getElementById(id); }).filter(Boolean);
   var all = [];
   containers.forEach(function (el) { all = all.concat(Array.prototype.slice.call(el.querySelectorAll("article.card"))); });
   function isSold(c) { return c.getAttribute("data-sold") === "true"; }
